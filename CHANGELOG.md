@@ -1,3 +1,10 @@
+## 3.0.7
+  - Close the socket when connecting fails: after a failed TLS handshake (TCP socket) and after a failed UDP
+    `connect`, e.g. a name that doesn't resolve (one file descriptor per log line). At the limit all forwarding
+    stopped.
+  - Closing a TLS connection also closes its TCP socket (`sync_close`).
+  - UDP: wait `reconnect_interval` after a failed connect instead of retrying for every event.
+
 ## Unreleased
   - Change codec instance comparison [#69](https://github.com/logstash-plugins/logstash-output-syslog/pull/69)
   - Added support for RFC5424 structured data [#67](https://github.com/logstash-plugins/logstash-output-syslog/pull/67)
