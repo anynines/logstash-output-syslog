@@ -215,6 +215,8 @@ module LogStash
         rescue StandardError => e
           # We don't expect udp connections to fail because they are stateless, but ...
           # udp connections may fail/raise an exception if used with localhost/127.0.0.1
+          # no socket: connect failed, e.g. the name doesn't resolve
+          sleep(@reconnect_interval) if udp? && @client_socket.nil?
           return if udp?
 
           @logger.warn("syslog #{@protocol} output exception: closing, reconnecting and resending event",
@@ -262,6 +264,7 @@ module LogStash
           socket = TCPSocket.new(@host, @port)
           if ssl?
             socket = OpenSSL::SSL::SSLSocket.new(socket, @ssl_context)
+            socket.sync_close = true
             # Use SNI extension
             socket.hostname = @host
             begin
@@ -276,6 +279,9 @@ module LogStash
           end
         end
         socket
+      rescue StandardError
+        socket&.close
+        raise
       end
 
       def setup_ssl
